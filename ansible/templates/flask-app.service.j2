@@ -1,0 +1,15 @@
+[Unit]
+Description=Flask API - {{ app_name }}
+After=network.target
+
+[Service]
+User={{ app_user }}
+WorkingDirectory={{ app_dir }}
+ExecStart=/usr/bin/gunicorn --bind 0.0.0.0:{{ app_port }} --workers 2 main:app
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

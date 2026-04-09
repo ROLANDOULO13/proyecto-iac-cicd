@@ -1,0 +1,64 @@
+---
+- name: Despliegue de Flask API con Gunicorn
+  hosts: all
+  become: yes
+  remote_user: ubuntu
+
+  vars:
+    app_name: flask-api
+    app_user: ubuntu
+    app_dir: /opt/flask-api
+    app_port: 5000
+    service_name: flask-api
+
+  tasks:
+    - name: Instalar Python3, pip y venv
+      apt:
+        name:
+          - python3
+          - python3-pip
+          - python3-venv
+        state: present
+        update_cache: yes
+
+    - name: Crear directorio de la aplicación
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0755"
+
+    - name: Copiar archivos de la aplicación
+      copy:
+        src: ../app/
+        dest: "{{ app_dir }}/"
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0644"
+
+    - name: Instalar dependencias Python
+      pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        state: present
+
+    - name: Desplegar archivo de servicio systemd
+      template:
+        src: templates/flask-app.service.j2
+        dest: /etc/systemd/system/{{ service_name }}.service
+        mode: "0644"
+      notify: Reiniciar servicio Flask
+
+    - name: Habilitar y arrancar el servicio
+      systemd:
+        name: "{{ service_name }}"
+        enabled: yes
+        state: started
+        daemon_reload: yes
+
+  handlers:
+    - name: Reiniciar servicio Flask
+      systemd:
+        name: "{{ service_name }}"
+        state: restarted
+        daemon_reload: yes

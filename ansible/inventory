@@ -1,0 +1,6 @@
+[flask]
+<IP_INSTANCIA_EC2>
+
+[flask:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/ParaAnsible.pem
